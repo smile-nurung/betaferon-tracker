@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="베타페론 기록">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F766E">
+<title>베타페론 주사 기록</title>
+<style>
+:root {
+  --ground: #F6F7F9;
+  --card: #FFFFFF;
+  --fill: #F3F4F6;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent: #0F766E;
+  --accent-soft: rgba(15, 118, 110, 0.12);
+  --amber: #D97706;
+  --amber-soft: rgba(217, 119, 6, 0.14);
+  --red: #DC2626;
+  --green: #059669;
+  --border: rgba(17, 18, 20, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --card: #1B1D22;
+    --fill: rgba(255, 255, 255, 0.07);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --accent: #2DD4BF;
+    --accent-soft: rgba(45, 212, 191, 0.15);
+    --amber: #FBBF24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --red: #F87171;
+    --green: #34D399;
+    --border: rgba(255, 255, 255, 0.09);
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+  padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
+}
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.app-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--fill);
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+}
+.seg-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  min-height: 42px;
+  transition: transform 120ms ease-out, background 150ms ease-out;
+}
+.seg-tab:active { transform: scale(0.97); }
+.seg-tab.active {
+  background: var(--card);
+  color: var(--text);
+}
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hero-card {
+  background: linear-gradient(145deg, #132A2E 0%, #101923 100%);
+  color: #FFFFFF;
+}
+.hero-card .quiet { color: rgba(255,255,255,0.72); }
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.13);
+  font-size: 12px;
+  font-weight: 600;
+  align-self: flex-start;
+}
+.dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #34D399; display: inline-block;
+}
+.dot.due { background: #FBBF24; }
+.dot.late { background: #F87171; }
+.hero-main {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.hero-sub {
+  font-size: 14px;
+  margin: 0;
+  color: rgba(255,255,255,0.78);
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.stat-box {
+  background: rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.stat-label { font-size: 11px; color: rgba(255,255,255,0.7); }
+.stat-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.card-title { margin: 0; font-size: 16px; font-weight: 700; }
+.caption { font-size: 12px; color: var(--quiet); }
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.inp {
+  appearance: none;
+  width: 100%;
+  background: var(--fill);
+  color: var(--text);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 11px 12px;
+  font-size: 15px;
+  font-family: inherit;
+  min-height: 44px;
+}
+.inp:focus {
+  outline: none;
+  border-color: var(--key);
+}
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.pill {
+  appearance: none;
+  border: none;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+  transition: transform 120ms ease-out;
+}
+.pill:active { transform: scale(0.97); }
+.pill.selected {
+  background: var(--key);
+  color: var(--on-key);
+}
+.pill.amber.selected {
+  background: var(--amber);
+  color: #111214;
+}
+.btn-primary {
+  appearance: none;
+  border: none;
+  background: var(--key);
+  color: var(--on-key);
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 48px;
+  width: 100%;
+  transition: transform 120ms ease-out;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-soft {
+  appearance: none;
+  border: none;
+  background: var(--fill);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 36px;
+}
+.btn-soft:active { transform: scale(0.97); }
+.btn-soft.danger { color: var(--red); }
+
+/* Site Grids */
+.site-grid-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (max-width: 460px) {
+  .site-grid-wrap { grid-template-columns: 1fr; }
+}
+.site-card {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.site-card.recommended {
+  outline: 2px solid var(--accent);
+}
+.site-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.site-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.cell-grid-2x3 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.cell-grid-3x2 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.spot-cell {
+  appearance: none;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 7px 4px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: transform 120ms ease-out;
+}
+.spot-cell:active { transform: scale(0.96); }
+.spot-cell .spot-id { font-weight: 700; color: var(--quiet); font-size: 10px; }
+.spot-cell .spot-date { font-weight: 600; font-size: 11px; }
+.spot-cell.used { background: var(--accent-soft); border-color: transparent; }
+.spot-cell.selected {
+  background: var(--key);
+  color: var(--on-key);
+  border-color: var(--key);
+}
+.spot-cell.selected .spot-id { color: var(--on-key); opacity: 0.8; }
+
+/* Calendar */
+.cal-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cal-weekdays, .cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-weekdays div {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  padding: 4px 0;
+}
+.cal-cell {
+  background: var(--fill);
+  border-radius: 10px;
+  min-height: 58px;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.cal-cell.empty { background: transparent; cursor: default; }
+.cal-cell.has-shot { background: var(--accent-soft); }
+.cal-cell.expected { outline: 1.5px dashed var(--accent); }
+.cal-day-num { font-size: 12px; font-weight: 700; }
+.cal-shot-time { font-size: 10px; font-weight: 600; color: var(--accent); }
+.cal-shot-site { font-size: 10px; color: var(--text); }
+.cal-tylenol { font-size: 9px; padding: 1px 4px; border-radius: 99px; background: var(--amber-soft); color: var(--amber); font-weight: 700; }
+
+/* History list */
+.log-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+}
+.log-row + .log-row { border-top: 1px solid var(--border); }
+.log-main { display: flex; flex-direction: column; gap: 3px; }
+.log-title { font-size: 14px; font-weight: 700; }
+.log-sub { font-size: 12px; color: var(--quiet); }
+.badge-ty {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  color: var(--amber);
+  margin-left: 4px;
+}
+.hidden { display: none !important; }
+.banner {
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <h1 class="app-title">베타페론 주사 기록</h1>
+    <span class="caption" id="cycle-badge">격일 투약 · 8부위 순환</span>
+  </div>
+
+  <div class="seg-tabs" role="tablist">
+    <button class="seg-tab active" data-tab="today" role="tab" aria-selected="true">오늘 주사</button>
+    <button class="seg-tab" data-tab="bodymap" role="tab" aria-selected="false">부위 지도</button>
+    <button class="seg-tab" data-tab="calendar" role="tab" aria-selected="false">달력 · 기록</button>
+  </div>
+
+  <!-- TAB 1: TODAY -->
+  <div id="tab-today" class="tab-panel" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card hero-card">
+      <div class="hero-badge"><span class="dot" id="hero-dot"></span><span id="hero-status">다음 예정 확인 중</span></div>
+      <h2 class="hero-main" id="hero-site-title">다음 주사 부위</h2>
+      <p class="hero-sub" id="hero-sub">이틀에 한 번 잠자기 전 피하 주사 (용량 1.00)</p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <div class="stat-label">마지막 주사</div>
+          <div class="stat-val" id="stat-last">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">다음 예정일</div>
+          <div class="stat-val" id="stat-next">-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">누적 기록</div>
+          <div class="stat-val" id="stat-total">0회</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="save-banner" class="banner hidden"></div>
+
+
+    <div class="card" id="tylenol-timer-card">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title">타이레놀 → 주사 30분 타이머</h3>
+          <span class="caption" id="ty-timer-sub">타이레놀 복용 후 30분 뒤 투약이 이상적이에요</span>
+        </div>
+        <div style="font-size:26px;font-weight:700;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;" id="ty-timer-clock">30:00</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary" id="btn-ty-timer-start" type="button" style="flex:1;min-width:160px;padding:11px 14px;min-height:44px;font-size:14px;">타이레놀 복용 · 30분 시작</button>
+        <button class="btn-soft" id="btn-ty-timer-reset" type="button" style="min-height:44px;padding:0 14px;">초기화</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title" id="form-mode-title">주사 투약 기록하기</h3>
+        <button class="btn-soft hidden" id="btn-cancel-edit" type="button">새 기록으로</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inp-date">날짜</label>
+          <input class="inp" id="inp-date" type="date">
+        </div>
+        <div class="field">
+          <label for="inp-time">투약 시각 (시·분)</label>
+          <input class="inp" id="inp-time" type="time">
+          <button class="btn-soft" id="btn-set-now-time" type="button" style="align-self:flex-start;min-height:36px;">현재시각</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <label id="site-lock-label">이번 차례 주사 부위 (순서 고정)</label>
+          <button class="btn-soft" id="btn-toggle-site-lock" type="button" style="padding:4px 10px;min-height:28px;font-size:12px;">예외 변경</button>
+        </div>
+        <div id="locked-site-box" style="background:var(--accent-soft);color:var(--accent);padding:12px 14px;border-radius:12px;font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center;">
+          <span id="locked-site-text">4. 왼쪽 허벅지</span>
+          <span style="font-size:12px;font-weight:600;opacity:0.85;">순서 고정</span>
+        </div>
+        <div id="same-site-warn" class="banner hidden" style="background:rgba(220,38,38,0.12);color:var(--red);padding:9px 12px;">직전 주사 부위와 같아요! 같은 부위는 피해서 다른 부위를 골라 주세요.</div>
+        <div class="pill-row hidden" id="site-pills"></div>
+      </div>
+
+      <div class="field">
+        <label>세부 위치 (<span id="selected-site-label">-</span> · 6칸 중 선택)</label>
+        <div id="spot-selector" class="cell-grid-3x2"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="inp-dose">용량</label>
+          <input class="inp" id="inp-dose" type="text" value="1.00">
+        </div>
+        <div class="field">
+          <label>타이레놀 복용</label>
+          <div class="pill-row">
+            <button class="pill" id="btn-ty-no" type="button">안 먹음</button>
+            <button class="pill amber" id="btn-ty-yes" type="button">복용함</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field hidden" id="ty-time-wrap">
+        <label for="inp-ty-time">타이레놀 복용 시각 (선택)</label>
+        <input class="inp" id="inp-ty-time" type="time">
+      </div>
+
+      <div class="field">
+        <label for="inp-note">메모 (선택)</label>
+        <input class="inp" id="inp-note" type="text" placeholder="예: 자정 투약, 부위 반응 없음">
+      </div>
+
+      <button class="btn-primary" id="btn-save-shot" type="button">주사 기록 저장하기</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: BODY MAP -->
+  <div id="tab-bodymap" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">앞면 (배 · 허벅지)</h3>
+        <span class="caption">칸을 누르면 오늘 주사 위치로 선택돼요</span>
+      </div>
+      <div class="site-grid-wrap" id="bodymap-front"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">뒷면 (위팔 · 엉덩이)</h3>
+        <span class="caption">5→6→7→8 순환</span>
+      </div>
+      <div class="site-grid-wrap" id="bodymap-back"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: CALENDAR & HISTORY -->
+  <div id="tab-calendar" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div class="cal-nav">
+        <button class="btn-soft" id="cal-prev" type="button">◀ 이전 달</button>
+        <h3 class="card-title" id="cal-title">2026년 12월</h3>
+        <button class="btn-soft" id="cal-next" type="button">다음 달 ▶</button>
+      </div>
+      <div class="cal-weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="cal-days" id="cal-days"></div>
+      <div class="caption">점선 테두리는 격일 예정일 · 주황 배지는 타이레놀 복용</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">전체 투약 기록</h3>
+        <span class="caption" id="history-count"></span>
+      </div>
+      <div id="history-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">데이터 백업 · 복원</h3>
+        <span class="caption">기기 이동 시 사용</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-soft" id="btn-export-json" type="button">기록 파일로 저장</button>
+        <label class="btn-soft" style="display:inline-flex;align-items:center;cursor:pointer;">
+          기록 불러오기
+          <input id="inp-import-json" type="file" accept=".json" style="display:none;">
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var SITES = [
+    { id: "ab_r", name: "오른쪽 배", short: "우배", side: "front", order: 1, cols: 2, spots: ["상외","상내","중외","중내","하외","하내"] },
+    { id: "ab_l", name: "왼쪽 배", short: "좌배", side: "front", order: 2, cols: 2, spots: ["상내","상외","중내","중외","하내","하외"] },
+    { id: "th_r", name: "오른쪽 허벅지", short: "우허", side: "front", order: 3, cols: 2, spots: ["상외","상내","중외","중내","하외","하내"] },
+    { id: "th_l", name: "왼쪽 허벅지", short: "좌허", side: "front", order: 4, cols: 2, spots: ["상내","상외","중내","중외","하내","하외"] },
+    { id: "arm_r", name: "오른쪽 팔 뒤", short: "우팔", side: "back", order: 5, cols: 2, spots: ["상내","상외","중내","중외","하내","하외"] },
+    { id: "arm_l", name: "왼쪽 팔 뒤", short: "좌팔", side: "back", order: 6, cols: 2, spots: ["상외","상내","중외","중내","하외","하내"] },
+    { id: "gl_r", name: "오른쪽 엉덩이", short: "우엉", side: "back", order: 7, cols: 3, spots: ["상내","상중","상외","하내","하중","하외"] },
+    { id: "gl_l", name: "왼쪽 엉덩이", short: "좌엉", side: "back", order: 8, cols: 3, spots: ["상외","상중","상내","하외","하중","하내"] }
+  ];
+
+  // Seed data from user's actual PDF (9/18 ~ 11/19)
+  var SEED_LOGS = [];
+
+  function pad2(n) { return String(n).padStart(2, "0"); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function nowTimeStr() {
+    var d = new Date();
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function addDays(dateStr, days) {
+    var parts = dateStr.split("-").map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2] + days);
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function diffDays(a, b) {
+    var pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+    return Math.round((new Date(pb[0], pb[1]-1, pb[2]) - new Date(pa[0], pa[1]-1, pa[2])) / 86400000);
+  }
+  function shortDate(d) { return d ? d.slice(5).replace("-", "/") : "-"; }
+
+  function loadLogs() {
+    try {
+      var raw = localStorage.getItem("bf_logs");
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return SEED_LOGS.slice();
+  }
+  function saveLogs(logs) {
+    logs.sort(function(a, b) { return b.date.localeCompare(a.date) || b.time.localeCompare(a.time); });
+    localStorage.setItem("bf_logs", JSON.stringify(logs));
+  }
+
+  var logs = loadLogs();
+  var TODAY = todayStr();
+  var editingId = null;
+  var calYear = Number(TODAY.slice(0, 4));
+  var calMonth = Number(TODAY.slice(5, 7)) - 1;
+
+  function siteById(id) {
+    for (var i = 0; i < SITES.length; i++) if (SITES[i].id === id) return SITES[i];
+    return SITES[0];
+  }
+
+  function getLastLog() {
+    return logs.length ? logs[0] : null;
+  }
+
+  function getSpotLastDate(siteId, spotIdx) {
+    for (var i = 0; i < logs.length; i++) {
+      if (logs[i].site === siteId && Number(logs[i].spot) === spotIdx) return logs[i].date;
+    }
+    return "";
+  }
+
+  function getRecommendedSiteAndSpot() {
+    var last = getLastLog();
+    if (!last) return { site: "ab_r", spot: 0 };
+    var lastSite = siteById(last.site);
+    var nextOrder = (lastSite.order % 8) + 1;
+    var nextSite = SITES[nextOrder - 1];
+    // Pick unused or oldest spot in nextSite
+    var bestSpot = 0, oldest = "9999-99-99";
+    for (var s = 0; s < 6; s++) {
+      var d = getSpotLastDate(nextSite.id, s) || "0000-00-00";
+      if (d < oldest) { oldest = d; bestSpot = s; }
+    }
+    return { site: nextSite.id, spot: bestSpot };
+  }
+
+  // Form state
+  var rec = getRecommendedSiteAndSpot();
+  var formState = {
+    site: rec.site,
+    spot: rec.spot,
+    tylenol: false,
+    siteLocked: true
+  };
+
+  var inpDate = document.getElementById("inp-date");
+  var inpTime = document.getElementById("inp-time");
+  var inpDose = document.getElementById("inp-dose");
+  var inpTyTime = document.getElementById("inp-ty-time");
+  var inpNote = document.getElementById("inp-note");
+
+  inpDate.value = TODAY;
+  inpTime.value = nowTimeStr();
+  document.getElementById("btn-set-now-time").addEventListener("click", function() {
+    inpTime.value = nowTimeStr();
+  });
+
+  // Tabs
+  var tabBtns = document.querySelectorAll(".seg-tab");
+  var tabPanels = document.querySelectorAll(".tab-panel");
+  function switchTab(name) {
+    tabBtns.forEach(function(b) {
+      var on = b.dataset.tab === name;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    tabPanels.forEach(function(p) { p.classList.toggle("hidden", p.id !== "tab-" + name); });
+    if (name === "bodymap") renderBodyMap();
+    if (name === "calendar") { renderCalendar(); renderHistory(); }
+  }
+  tabBtns.forEach(function(b) { b.addEventListener("click", function() { switchTab(b.dataset.tab); }); });
+
+  function renderHero() {
+    var last = getLastLog();
+    var recNow = getRecommendedSiteAndSpot();
+    var nextSite = siteById(recNow.site);
+    document.getElementById("hero-site-title").textContent = nextSite.order + ". " + nextSite.name + " (" + nextSite.spots[recNow.spot] + ")";
+    document.getElementById("stat-total").textContent = logs.length + "회";
+
+    var dot = document.getElementById("hero-dot");
+    var statusEl = document.getElementById("hero-status");
+    if (last) {
+      var nextDate = addDays(last.date, 2);
+      var gap = diffDays(TODAY, nextDate);
+      document.getElementById("stat-last").textContent = shortDate(last.date) + " " + last.time;
+      document.getElementById("stat-next").textContent = shortDate(nextDate);
+      dot.className = "dot";
+      if (gap === 0) { dot.classList.add("due"); statusEl.textContent = "오늘 주사 맞는 날 (격일)"; }
+      else if (gap < 0) { dot.classList.add("late"); statusEl.textContent = Math.abs(gap) + "일 지남 · 오늘 맞기 추천"; }
+      else { statusEl.textContent = gap + "일 뒤 예정 (" + shortDate(nextDate) + ")"; }
+    } else {
+      document.getElementById("stat-last").textContent = "-";
+      document.getElementById("stat-next").textContent = shortDate(TODAY);
+      statusEl.textContent = "첫 주사 기록을 시작해 보세요";
+    }
+  }
+
+  document.getElementById("btn-toggle-site-lock").addEventListener("click", function() {
+    formState.siteLocked = !formState.siteLocked;
+    if (formState.siteLocked && !editingId) {
+      var r = getRecommendedSiteAndSpot();
+      formState.site = r.site;
+      formState.spot = r.spot;
+    }
+    renderFormControls();
+  });
+
+  function renderFormControls() {
+    var curSiteObj = siteById(formState.site);
+    var lockBtn = document.getElementById("btn-toggle-site-lock");
+    var lockedBox = document.getElementById("locked-site-box");
+    var sitePills = document.getElementById("site-pills");
+    var showLocked = formState.siteLocked && !editingId;
+    lockedBox.classList.toggle("hidden", !showLocked);
+    sitePills.classList.toggle("hidden", showLocked);
+    lockBtn.classList.toggle("hidden", !!editingId);
+    lockBtn.textContent = showLocked ? "예외 변경" : "순서 고정으로";
+    document.getElementById("locked-site-text").textContent = curSiteObj.order + ". " + curSiteObj.name;
+
+    sitePills.innerHTML = "";
+    SITES.forEach(function(s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (formState.site === s.id ? " selected" : "");
+      b.textContent = s.order + "." + s.name;
+      b.addEventListener("click", function() {
+        formState.site = s.id;
+        // pick oldest spot
+        var best = 0, oldest = "9999-99-99";
+        for (var i = 0; i < 6; i++) {
+          var d = getSpotLastDate(s.id, i) || "0000-00-00";
+          if (d < oldest) { oldest = d; best = i; }
+        }
+        formState.spot = best;
+        renderFormControls();
+      });
+      sitePills.appendChild(b);
+    });
+
+    var curSite = siteById(formState.site);
+    document.getElementById("selected-site-label").textContent = curSite.name;
+    var spotWrap = document.getElementById("spot-selector");
+    spotWrap.className = curSite.cols === 3 ? "cell-grid-3x2" : "cell-grid-2x3";
+    spotWrap.innerHTML = "";
+    curSite.spots.forEach(function(label, idx) {
+      var lastD = getSpotLastDate(curSite.id, idx);
+      var c = document.createElement("button");
+      c.type = "button";
+      c.className = "spot-cell" + (lastD ? " used" : "") + (formState.spot === idx ? " selected" : "");
+      c.innerHTML = '<span class="spot-id">' + label + '</span><span class="spot-date">' + (lastD ? shortDate(lastD) : "미사용") + '</span>';
+      c.addEventListener("click", function() {
+        formState.spot = idx;
+        renderFormControls();
+      });
+      spotWrap.appendChild(c);
+    });
+
+    var last = getLastLog();
+    var isSameAsLast = !editingId && last && last.site === formState.site;
+    document.getElementById("same-site-warn").classList.toggle("hidden", !isSameAsLast);
+    document.getElementById("btn-ty-no").classList.toggle("selected", !formState.tylenol);
+    document.getElementById("btn-ty-yes").classList.toggle("selected", formState.tylenol);
+    document.getElementById("ty-time-wrap").classList.toggle("hidden", !formState.tylenol);
+  }
+
+  document.getElementById("btn-ty-no").addEventListener("click", function() {
+    formState.tylenol = false;
+    renderFormControls();
+  });
+  document.getElementById("btn-ty-yes").addEventListener("click", function() {
+    formState.tylenol = true;
+    if (!inpTyTime.value) inpTyTime.value = inpTime.value || nowTimeStr();
+    renderFormControls();
+  });
+
+  function resetFormToNew() {
+    editingId = null;
+    document.getElementById("form-mode-title").textContent = "주사 투약 기록하기";
+    document.getElementById("btn-cancel-edit").classList.add("hidden");
+    document.getElementById("btn-save-shot").textContent = "주사 기록 저장하기";
+    var r = getRecommendedSiteAndSpot();
+    formState.site = r.site;
+    formState.spot = r.spot;
+    formState.tylenol = false;
+    formState.siteLocked = true;
+    inpDate.value = TODAY;
+    inpTime.value = nowTimeStr();
+    inpDose.value = "1.00";
+    inpTyTime.value = "";
+    inpNote.value = "";
+    renderFormControls();
+  }
+
+  document.getElementById("btn-cancel-edit").addEventListener("click", resetFormToNew);
+
+  document.getElementById("btn-save-shot").addEventListener("click", function() {
+    var entry = {
+      id: editingId || ("b_" + Date.now()),
+      date: inpDate.value || TODAY,
+      time: inpTime.value || nowTimeStr(),
+      site: formState.site,
+      spot: formState.spot,
+      dose: inpDose.value.trim() || "1.00",
+      tylenol: formState.tylenol,
+      tyTime: formState.tylenol ? (inpTyTime.value || "") : "",
+      note: inpNote.value.trim()
+    };
+    if (editingId) {
+      logs = logs.map(function(l) { return l.id === editingId ? entry : l; });
+    } else {
+      logs.push(entry);
+    }
+    saveLogs(logs);
+    var sObj = siteById(entry.site);
+    var banner = document.getElementById("save-banner");
+    banner.textContent = entry.date + " " + entry.time + " · " + sObj.name + "(" + sObj.spots[entry.spot] + ")" + (entry.tylenol ? " · 타이레놀 복용" : "") + " 저장했어요.";
+    banner.classList.remove("hidden");
+    resetFormToNew();
+    renderHero();
+  });
+
+  function renderBodyMap() {
+    var frontEl = document.getElementById("bodymap-front");
+    var backEl = document.getElementById("bodymap-back");
+    frontEl.innerHTML = "";
+    backEl.innerHTML = "";
+    var recNow = getRecommendedSiteAndSpot();
+
+    SITES.forEach(function(s) {
+      var box = document.createElement("div");
+      box.className = "site-card" + (s.id === recNow.site ? " recommended" : "");
+      var head = document.createElement("div");
+      head.className = "site-card-head";
+      head.innerHTML = '<span>' + s.order + '. ' + s.name + '</span>' + (s.id === recNow.site ? '<span class="site-tag">다음 추천</span>' : '');
+      box.appendChild(head);
+
+      var grid = document.createElement("div");
+      grid.className = s.cols === 3 ? "cell-grid-3x2" : "cell-grid-2x3";
+      s.spots.forEach(function(label, idx) {
+        var lastD = getSpotLastDate(s.id, idx);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "spot-cell" + (lastD ? " used" : "") + (s.id === recNow.site && idx === recNow.spot ? " selected" : "");
+        btn.innerHTML = '<span class="spot-id">' + label + '</span><span class="spot-date">' + (lastD ? shortDate(lastD) : "-") + '</span>';
+        if (formState.siteLocked && !editingId && s.id !== recNow.site) {
+          btn.style.opacity = "0.55";
+          btn.style.cursor = "default";
+        } else {
+          btn.addEventListener("click", function() {
+            formState.site = s.id;
+            formState.spot = idx;
+            renderFormControls();
+            switchTab("today");
+          });
+        }
+        grid.appendChild(btn);
+      });
+      box.appendChild(grid);
+
+      if (s.side === "front") frontEl.appendChild(box);
+      else backEl.appendChild(box);
+    });
+  }
+
+  function renderCalendar() {
+    document.getElementById("cal-title").textContent = calYear + "년 " + (calMonth + 1) + "월";
+    var wrap = document.getElementById("cal-days");
+    wrap.innerHTML = "";
+    var firstDay = new Date(calYear, calMonth, 1).getDay();
+    var lastDate = new Date(calYear, calMonth + 1, 0).getDate();
+
+    var last = getLastLog();
+    var expectedNext = last ? addDays(last.date, 2) : TODAY;
+
+    var byDate = {};
+    logs.forEach(function(l) { byDate[l.date] = l; });
+
+    for (var i = 0; i < firstDay; i++) {
+      var empty = document.createElement("div");
+      empty.className = "cal-cell empty";
+      wrap.appendChild(empty);
+    }
+    for (var d = 1; d <= lastDate; d++) {
+      (function(dayNum) {
+        var ds = calYear + "-" + pad2(calMonth + 1) + "-" + pad2(dayNum);
+        var item = byDate[ds];
+        var cell = document.createElement("div");
+        cell.className = "cal-cell" + (item ? " has-shot" : "") + (!item && ds === expectedNext ? " expected" : "");
+        var html = '<span class="cal-day-num">' + dayNum + '</span>';
+        if (item) {
+          var sObj = siteById(item.site);
+          html += '<span class="cal-shot-time">' + item.time + '</span>';
+          html += '<span class="cal-shot-site">' + sObj.short + '</span>';
+          if (item.tylenol) html += '<span class="cal-tylenol">타이레놀</span>';
+        }
+        cell.innerHTML = html;
+        cell.addEventListener("click", function() {
+          if (item) startEdit(item);
+          else {
+            resetFormToNew();
+            inpDate.value = ds;
+            switchTab("today");
+          }
+        });
+        wrap.appendChild(cell);
+      })(d);
+    }
+  }
+
+  document.getElementById("cal-prev").addEventListener("click", function() {
+    calMonth -= 1;
+    if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+    renderCalendar();
+  });
+  document.getElementById("cal-next").addEventListener("click", function() {
+    calMonth += 1;
+    if (calMonth > 11) { calMonth = 0; calYear += 1; }
+    renderCalendar();
+  });
+
+  function startEdit(item) {
+    editingId = item.id;
+    document.getElementById("form-mode-title").textContent = item.date + " 기록 수정";
+    document.getElementById("btn-cancel-edit").classList.remove("hidden");
+    document.getElementById("btn-save-shot").textContent = "수정 내용 저장";
+    inpDate.value = item.date;
+    inpTime.value = item.time;
+    inpDose.value = item.dose || "1.00";
+    formState.site = item.site;
+    formState.spot = Number(item.spot) || 0;
+    formState.tylenol = !!item.tylenol;
+    formState.siteLocked = false;
+    inpTyTime.value = item.tyTime || "";
+    inpNote.value = item.note || "";
+    renderFormControls();
+    switchTab("today");
+  }
+
+  function renderHistory() {
+    var listEl = document.getElementById("history-list");
+    listEl.innerHTML = "";
+    document.getElementById("history-count").textContent = "총 " + logs.length + "건";
+    logs.forEach(function(item) {
+      var sObj = siteById(item.site);
+      var row = document.createElement("div");
+      row.className = "log-row";
+      var tyHtml = item.tylenol ? '<span class="badge-ty">타이레놀' + (item.tyTime ? ' ' + item.tyTime : '') + '</span>' : '';
+      row.innerHTML =
+        '<div class="log-main">' +
+          '<div class="log-title">' + item.date + ' · ' + item.time + tyHtml + '</div>' +
+          '<div class="log-sub">' + sObj.name + ' (' + sObj.spots[Number(item.spot)||0] + ') · ' + (item.dose || "1.00") + (item.note ? ' · ' + item.note : '') + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button class="btn-soft btn-edit" type="button">수정</button>' +
+          '<button class="btn-soft danger btn-del" type="button">삭제</button>' +
+        '</div>';
+      row.querySelector(".btn-edit").addEventListener("click", function() { startEdit(item); });
+      var delBtn = row.querySelector(".btn-del");
+      var confirmStep = false;
+      delBtn.addEventListener("click", function() {
+        if (!confirmStep) { confirmStep = true; delBtn.textContent = "확인?"; return; }
+        logs = logs.filter(function(l) { return l.id !== item.id; });
+        saveLogs(logs);
+        renderHero(); renderCalendar(); renderHistory();
+      });
+      listEl.appendChild(row);
+    });
+  }
+
+
+  // Persistent 30-min Tylenol timer (survives app close/reopen via target epoch in localStorage)
+  var tyTimerInt = null;
+  var tyClockEl = document.getElementById("ty-timer-clock");
+  var tySubEl = document.getElementById("ty-timer-sub");
+  var tyStartBtn = document.getElementById("btn-ty-timer-start");
+
+  function fmtMinSec(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return pad2(m) + ":" + pad2(s);
+  }
+  function fmtTargetHM(ms) {
+    var d = new Date(ms);
+    return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+
+  function tickTyTimer() {
+    var endMs = Number(localStorage.getItem("bf_ty_timer_end") || 0);
+    if (!endMs) {
+      tyClockEl.textContent = "30:00";
+      tyClockEl.style.color = "var(--text)";
+      tySubEl.textContent = "타이레놀 복용 후 30분 뒤 투약이 이상적이에요";
+      tyStartBtn.textContent = "타이레놀 복용 · 30분 시작";
+      if (tyTimerInt) { clearInterval(tyTimerInt); tyTimerInt = null; }
+      return;
+    }
+    var leftSec = Math.ceil((endMs - Date.now()) / 1000);
+    if (leftSec <= 0) {
+      tyClockEl.textContent = "00:00";
+      tyClockEl.style.color = "var(--green)";
+      tySubEl.textContent = "30분 경과! 지금 주사 투약하기 좋은 시간이에요 (" + fmtTargetHM(endMs) + ")";
+      tyStartBtn.textContent = "타이머 다시 시작";
+      if (tyTimerInt) { clearInterval(tyTimerInt); tyTimerInt = null; }
+      return;
+    }
+    tyClockEl.textContent = fmtMinSec(leftSec);
+    tyClockEl.style.color = "var(--amber)";
+    tySubEl.textContent = fmtTargetHM(endMs) + " 주사 예정 · 복용 시각 자동 입력됨";
+    tyStartBtn.textContent = "30분 타이머 진행 중 (재시작)";
+  }
+
+  function startTyTimer() {
+    var now = Date.now();
+    var endMs = now + 30 * 60 * 1000;
+    localStorage.setItem("bf_ty_timer_end", String(endMs));
+    formState.tylenol = true;
+    inpTyTime.value = nowTimeStr();
+    inpTime.value = fmtTargetHM(endMs);
+    renderFormControls();
+    if (tyTimerInt) clearInterval(tyTimerInt);
+    tyTimerInt = setInterval(tickTyTimer, 1000);
+    tickTyTimer();
+  }
+
+  tyStartBtn.addEventListener("click", startTyTimer);
+  document.getElementById("btn-ty-timer-reset").addEventListener("click", function() {
+    localStorage.removeItem("bf_ty_timer_end");
+    tickTyTimer();
+  });
+  if (Number(localStorage.getItem("bf_ty_timer_end") || 0) > 0) {
+    tyTimerInt = setInterval(tickTyTimer, 1000);
+  }
+  tickTyTimer();
+
+
+  document.getElementById("btn-export-json").addEventListener("click", function() {
+    var blob = new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "betaferon-logs-" + TODAY + ".json";
+    a.click();
+  });
+  document.getElementById("inp-import-json").addEventListener("change", function(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function() {
+      try {
+        var arr = JSON.parse(r.result);
+        if (Array.isArray(arr)) {
+          logs = arr;
+          saveLogs(logs);
+          renderHero(); renderFormControls(); renderCalendar(); renderHistory();
+        }
+      } catch (err) {}
+    };
+    r.readAsText(f);
+  });
+
+  renderHero();
+  renderFormControls();
+})();
+</script>
+</body>
+</html>
