@@ -446,6 +446,7 @@ body {
         <button class="btn-primary" id="btn-ty-timer-start" type="button" style="flex:1;min-width:160px;padding:11px 14px;min-height:44px;font-size:14px;">타이레놀 복용 · 30분 시작</button>
         <button class="btn-soft" id="btn-ty-timer-reset" type="button" style="min-height:44px;padding:0 14px;">초기화</button>
       </div>
+      <div id="ty-timer-done-banner" class="banner hidden" role="status" style="margin-top:10px;background:rgba(15,118,110,0.14);color:var(--green);font-weight:700;">30분 경과! 지금 주사 투약하기 좋은 시간이에요.</div>
     </div>
 
     <div class="card">
@@ -997,6 +998,10 @@ body {
   var tyClockEl = document.getElementById("ty-timer-clock");
   var tySubEl = document.getElementById("ty-timer-sub");
   var tyStartBtn = document.getElementById("btn-ty-timer-start");
+  var tyDoneBanner = document.getElementById("ty-timer-done-banner");
+  var tyDoneHandledFor = 0;
+  var tyInitEnd = Number(localStorage.getItem("bf_ty_timer_end") || 0);
+  if (tyInitEnd > 0 && tyInitEnd <= Date.now()) tyDoneHandledFor = tyInitEnd;
 
   function fmtMinSec(sec) {
     var m = Math.floor(sec / 60), s = sec % 60;
@@ -1006,6 +1011,26 @@ body {
     var d = new Date(ms);
     return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
   }
+  function tyTimerBeep() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC(); var o = ctx.createOscillator(); var g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.06;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.35);
+      setTimeout(function() { try { ctx.close(); } catch(e) {} }, 600);
+    } catch(e) {}
+  }
+  function ensureTyTimerInterval() {
+    if (tyTimerInt !== null) return;
+    tyTimerInt = setInterval(tickTyTimer, 1000);
+  }
+  function setTyDoneBanner(show) {
+    if (!tyDoneBanner) return;
+    if (show) tyDoneBanner.classList.remove("hidden");
+    else tyDoneBanner.classList.add("hidden");
+  }
 
   function tickTyTimer() {
     var endMs = Number(localStorage.getItem("bf_ty_timer_end") || 0);
@@ -1014,7 +1039,8 @@ body {
       tyClockEl.style.color = "var(--text)";
       tySubEl.textContent = "타이레놀 복용 후 30분 뒤 투약이 이상적이에요";
       tyStartBtn.textContent = "타이레놀 복용 · 30분 시작";
-      if (tyTimerInt) { clearInterval(tyTimerInt); tyTimerInt = null; }
+      setTyDoneBanner(false);
+      if (tyTimerInt !== null) { clearInterval(tyTimerInt); tyTimerInt = null; }
       return;
     }
     var leftSec = Math.ceil((endMs - Date.now()) / 1000);
@@ -1023,35 +1049,56 @@ body {
       tyClockEl.style.color = "var(--green)";
       tySubEl.textContent = "30분 경과! 지금 주사 투약하기 좋은 시간이에요 (" + fmtTargetHM(endMs) + ")";
       tyStartBtn.textContent = "타이머 다시 시작";
-      if (tyTimerInt) { clearInterval(tyTimerInt); tyTimerInt = null; }
+      setTyDoneBanner(true);
+      if (tyTimerInt !== null) { clearInterval(tyTimerInt); tyTimerInt = null; }
+      if (tyDoneHandledFor !== endMs) {
+        tyDoneHandledFor = endMs;
+        tyTimerBeep();
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch(e) {}
+      }
       return;
     }
     tyClockEl.textContent = fmtMinSec(leftSec);
     tyClockEl.style.color = "var(--amber)";
     tySubEl.textContent = fmtTargetHM(endMs) + " 주사 예정 · 복용 시각 자동 입력됨";
     tyStartBtn.textContent = "30분 타이머 진행 중 (재시작)";
+    setTyDoneBanner(false);
   }
+
+  // 화면이 다시 켜지거나 앱으로 돌아온 즉시 Date.now() 기준으로 남은 시간 재계산
+  function syncTyTimerOnResume() {
+    var endMs = Number(localStorage.getItem("bf_ty_timer_end") || 0);
+    if (endMs > Date.now()) ensureTyTimerInterval();
+    tickTyTimer();
+  }
+  document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState !== "hidden") syncTyTimerOnResume();
+  });
+  window.addEventListener("focus", syncTyTimerOnResume);
+  window.addEventListener("pageshow", syncTyTimerOnResume);
 
   function startTyTimer() {
     var now = Date.now();
     var endMs = now + 30 * 60 * 1000;
     localStorage.setItem("bf_ty_timer_end", String(endMs));
+    tyDoneHandledFor = 0;
     formState.tylenol = true;
     inpTyTime.value = nowTimeStr();
     inpTime.value = fmtTargetHM(endMs);
     renderFormControls();
-    if (tyTimerInt) clearInterval(tyTimerInt);
-    tyTimerInt = setInterval(tickTyTimer, 1000);
+    if (tyTimerInt !== null) { clearInterval(tyTimerInt); tyTimerInt = null; }
+    ensureTyTimerInterval();
     tickTyTimer();
   }
 
   tyStartBtn.addEventListener("click", startTyTimer);
   document.getElementById("btn-ty-timer-reset").addEventListener("click", function() {
     localStorage.removeItem("bf_ty_timer_end");
+    tyDoneHandledFor = 0;
     tickTyTimer();
   });
   if (Number(localStorage.getItem("bf_ty_timer_end") || 0) > 0) {
-    tyTimerInt = setInterval(tickTyTimer, 1000);
+    ensureTyTimerInterval();
   }
   tickTyTimer();
 
